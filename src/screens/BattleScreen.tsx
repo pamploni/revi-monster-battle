@@ -7,6 +7,7 @@ import { Arena } from "../components/Arena";
 import { useNarrator } from "../narrator/useNarrator";
 import { ResultOverlay } from "./ResultOverlay";
 import type { BattleResult, Monster } from "../domain/types";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 const VS_SPLASH_MS = 1600;
 const ROUND_MS = 1300;
@@ -22,6 +23,7 @@ function Stage({
   isAttacker,
   isDefender,
   lastDamage,
+  compact,
 }: {
   monster: Monster;
   side: "left" | "right";
@@ -30,6 +32,7 @@ function Stage({
   isAttacker: boolean;
   isDefender: boolean;
   lastDamage: number | null;
+  compact: boolean;
 }) {
   const flip = side === "right";
   const meta = monster.element ? ELEMENTS[monster.element] : { accent: "#888", label: "?", glyph: "" };
@@ -49,21 +52,21 @@ function Stage({
     <div
       style={{
         position: "relative",
-        width: 280,
+        width: compact ? 142 : 280,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         animation: defeated ? "none" : "float-y 3.6s ease-in-out infinite",
       }}
     >
-      <div style={{ marginBottom: 12, textAlign: "center" }}>
+      <div style={{ marginBottom: compact ? 8 : 12, textAlign: "center", maxWidth: "100%" }}>
         <div className="label" style={{ color: meta.accent }}>
           {meta.label}
         </div>
         <div
           style={{
             fontFamily: "var(--display)",
-            fontSize: 22,
+            fontSize: compact ? 14 : 22,
             fontWeight: 900,
             color: "var(--ink-0)",
             textShadow: `0 0 24px ${meta.accent}99`,
@@ -74,13 +77,13 @@ function Stage({
         </div>
       </div>
 
-      <div style={{ width: 240, marginBottom: 18 }}>
+      <div style={{ width: compact ? 126 : 240, marginBottom: compact ? 10 : 18 }}>
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             fontFamily: "var(--mono)",
-            fontSize: 10,
+            fontSize: compact ? 9 : 10,
             letterSpacing: "0.1em",
             color: "var(--ink-2)",
             marginBottom: 4,
@@ -93,7 +96,7 @@ function Stage({
         </div>
         <div
           style={{
-            height: 10,
+            height: compact ? 8 : 10,
             background: "rgba(0,0,0,0.55)",
             border: "1px solid rgba(255,255,255,0.12)",
             borderRadius: 99,
@@ -118,15 +121,15 @@ function Stage({
         </div>
       </div>
 
-      <div style={{ position: "relative", width: 220, height: 280 }}>
+      <div style={{ position: "relative", width: compact ? 118 : 220, height: compact ? 154 : 280 }}>
         <div
           style={{
             position: "absolute",
             left: "50%",
             bottom: -4,
             transform: "translateX(-50%)",
-            width: 220,
-            height: 60,
+            width: compact ? 118 : 220,
+            height: compact ? 34 : 60,
             borderRadius: "50%",
             background: `radial-gradient(50% 50% at 50% 50%, ${meta.accent}66 0%, transparent 70%)`,
             filter: "blur(8px)",
@@ -140,8 +143,8 @@ function Stage({
             left: "50%",
             bottom: 4,
             transform: "translateX(-50%)",
-            width: 180,
-            height: 12,
+            width: compact ? 104 : 180,
+            height: compact ? 8 : 12,
             borderRadius: "50%",
             background: "radial-gradient(50% 60% at 50% 50%, rgba(0,0,0,0.7) 0%, transparent 80%)",
           }}
@@ -161,7 +164,7 @@ function Stage({
             style={{
               position: "absolute",
               inset: 0,
-              borderRadius: 18,
+              borderRadius: compact ? 12 : 18,
               overflow: "hidden",
               boxShadow: `0 0 36px -6px ${meta.accent}88, 0 18px 40px -10px rgba(0,0,0,0.6)`,
               background: "#0a0612",
@@ -194,7 +197,7 @@ function Stage({
               transform: "translate(-50%, 0)",
               fontFamily: "var(--display)",
               fontWeight: 900,
-              fontSize: lastDamage >= 60 ? 64 : lastDamage >= 30 ? 48 : 36,
+              fontSize: compact ? (lastDamage >= 60 ? 38 : lastDamage >= 30 ? 30 : 24) : lastDamage >= 60 ? 64 : lastDamage >= 30 ? 48 : 36,
               color: lastDamage >= 60 ? "#ff8b6e" : lastDamage <= 5 ? "#7bd0ff" : "#ffd97a",
               textShadow: "0 4px 16px rgba(0,0,0,0.85), 0 0 24px currentColor",
               pointerEvents: "none",
@@ -215,7 +218,7 @@ function Stage({
               transform: "translateX(-50%) rotate(-8deg)",
               fontFamily: "var(--display)",
               fontWeight: 900,
-              fontSize: 18,
+              fontSize: compact ? 12 : 18,
               color: "var(--ember)",
               letterSpacing: "0.2em",
               textShadow: "0 0 12px rgba(255,106,61,0.7)",
@@ -233,7 +236,7 @@ function Stage({
   );
 }
 
-function VSSplash({ left, right }: { left: Monster; right: Monster }) {
+function VSSplash({ left, right, compact }: { left: Monster; right: Monster; compact: boolean }) {
   return (
     <div
       style={{
@@ -242,7 +245,8 @@ function VSSplash({ left, right }: { left: Monster; right: Monster }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        gap: 60,
+        flexDirection: compact ? "column" : "row",
+        gap: compact ? 18 : 60,
         zIndex: 20,
         background: "radial-gradient(80% 70% at 50% 50%, rgba(0,0,0,0.4), rgba(0,0,0,0.92))",
       }}
@@ -255,14 +259,14 @@ function VSSplash({ left, right }: { left: Monster; right: Monster }) {
           pointerEvents: "none",
         }}
       />
-      <div style={{ textAlign: "right", animation: "slide-in-l .6s cubic-bezier(.2,.8,.2,1)" }}>
+      <div style={{ textAlign: compact ? "center" : "right", animation: "slide-in-l .6s cubic-bezier(.2,.8,.2,1)" }}>
         <div className="label" style={{ color: "var(--gold)" }}>
           Desafiante
         </div>
         <div
           style={{
             fontFamily: "var(--display)",
-            fontSize: 56,
+            fontSize: compact ? 30 : 56,
             fontWeight: 900,
             lineHeight: 1,
             color: "var(--ink-0)",
@@ -275,7 +279,7 @@ function VSSplash({ left, right }: { left: Monster; right: Monster }) {
       <div
         style={{
           fontFamily: "var(--display)",
-          fontSize: 120,
+          fontSize: compact ? 68 : 120,
           fontWeight: 900,
           lineHeight: 1,
           color: "var(--gold)",
@@ -285,14 +289,14 @@ function VSSplash({ left, right }: { left: Monster; right: Monster }) {
       >
         VS
       </div>
-      <div style={{ textAlign: "left", animation: "slide-in-r .6s cubic-bezier(.2,.8,.2,1)" }}>
+      <div style={{ textAlign: compact ? "center" : "left", animation: "slide-in-r .6s cubic-bezier(.2,.8,.2,1)" }}>
         <div className="label" style={{ color: "var(--gold)" }}>
           Oponente
         </div>
         <div
           style={{
             fontFamily: "var(--display)",
-            fontSize: 56,
+            fontSize: compact ? 30 : 56,
             fontWeight: 900,
             lineHeight: 1,
             color: "var(--ink-0)",
@@ -307,6 +311,8 @@ function VSSplash({ left, right }: { left: Monster; right: Monster }) {
 }
 
 export function BattleScreen({ battle }: { battle: BattleResult }) {
+  const isMobile = useMediaQuery("(max-width: 760px)");
+  const isShort = useMediaQuery("(max-height: 680px)");
   const exitBattle = useStore(s => s.exitBattle);
   const rematch = useStore(s => s.rematch);
 
@@ -395,17 +401,18 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           top: 0,
           left: 0,
           right: 0,
-          padding: "16px 24px",
+          padding: isMobile ? "10px 12px" : "16px 24px",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: isMobile ? 8 : 16,
           zIndex: 10,
         }}
       >
-        <button onClick={exitBattle} className="btn ghost" style={{ fontSize: 11, padding: "8px 14px" }}>
+        <button onClick={exitBattle} className="btn ghost" style={{ fontSize: isMobile ? 10 : 11, padding: isMobile ? "7px 10px" : "8px 14px" }}>
           ← Sair
         </button>
-        <div style={{ textAlign: "center" }}>
+        <div style={{ textAlign: "center", minWidth: 0 }}>
           <div className="label" style={{ color: "var(--gold)" }}>
             {phase === "finished" ? "Combate Encerrado" : `Round ${Math.max(0, roundIndex + 1)} / ${battle.total_rounds}`}
           </div>
@@ -413,7 +420,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
             style={{
               fontFamily: "var(--display)",
               fontWeight: 700,
-              fontSize: 14,
+              fontSize: isMobile ? 10 : 14,
               color: "var(--ink-2)",
               letterSpacing: "0.15em",
               textTransform: "uppercase",
@@ -423,20 +430,20 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
             Coliseu Folclórico
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: isMobile ? 6 : 8 }}>
           {phase === "combat" && (
             <>
               <button
                 className="btn ghost"
                 onClick={() => setPaused(p => !p)}
-                style={{ fontSize: 11, padding: "8px 14px" }}
+                style={{ fontSize: isMobile ? 10 : 11, padding: isMobile ? "7px 9px" : "8px 14px" }}
               >
                 {paused ? "▸ Continuar" : "‖ Pausar"}
               </button>
               <button
                 className="btn ghost"
                 onClick={() => setSpeed(s => (s === 1 ? 2 : s === 2 ? 4 : 1))}
-                style={{ fontSize: 11, padding: "8px 14px", minWidth: 56 }}
+                style={{ fontSize: isMobile ? 10 : 11, padding: isMobile ? "7px 9px" : "8px 14px", minWidth: isMobile ? 42 : 56 }}
               >
                 {speed}×
               </button>
@@ -452,8 +459,8 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 100,
-          padding: "60px 40px",
+          gap: isMobile ? 10 : 100,
+          padding: isMobile ? (isShort ? "48px 8px 132px" : "62px 8px 170px") : "60px 40px",
         }}
       >
         <Stage
@@ -464,6 +471,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           isAttacker={atkSide === "left"}
           isDefender={defSide === "left"}
           lastDamage={defSide === "left" && currentRound ? currentRound.damage : null}
+          compact={isMobile}
         />
         <Stage
           monster={battle.right}
@@ -473,6 +481,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           isAttacker={atkSide === "right"}
           isDefender={defSide === "right"}
           lastDamage={defSide === "right" && currentRound ? currentRound.damage : null}
+          compact={isMobile}
         />
       </div>
 
@@ -483,8 +492,8 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
             top: "50%",
             left: "50%",
             transform: `translate(-50%, -50%) scaleX(${atkSide === "left" ? 1 : -1})`,
-            width: 200,
-            height: 6,
+            width: isMobile ? 120 : 200,
+            height: isMobile ? 4 : 6,
             background: "linear-gradient(90deg, transparent, rgba(255,217,122,0.9), transparent)",
             filter: "blur(2px)",
             opacity: 0.85,
@@ -501,7 +510,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           left: 0,
           right: 0,
           bottom: 0,
-          padding: "20px 36px 28px",
+          padding: isMobile ? "14px 12px 18px" : "20px 36px 28px",
           background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.75) 40%)",
           zIndex: 10,
         }}
@@ -510,21 +519,21 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
           style={{
             maxWidth: 880,
             margin: "0 auto",
-            minHeight: 76,
-            padding: "14px 22px",
+            minHeight: isMobile ? 64 : 76,
+            padding: isMobile ? "10px 12px" : "14px 22px",
             border: "1px solid rgba(233,196,106,0.35)",
-            borderRadius: 14,
+            borderRadius: isMobile ? 10 : 14,
             background: "rgba(10,8,20,0.7)",
             backdropFilter: "blur(6px)",
             display: "flex",
             alignItems: "center",
-            gap: 16,
+            gap: isMobile ? 10 : 16,
           }}
         >
           <div
             style={{
-              width: 40,
-              height: 40,
+              width: isMobile ? 32 : 40,
+              height: isMobile ? 32 : 40,
               borderRadius: "50%",
               background: "linear-gradient(180deg, var(--gold-glow), var(--gold) 55%, var(--gold-deep))",
               display: "grid",
@@ -564,7 +573,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
               key={"narr-" + roundIndex + "-" + phase}
               style={{
                 fontFamily: "var(--body)",
-                fontSize: 16,
+                fontSize: isMobile ? 13 : 16,
                 lineHeight: 1.4,
                 color: "var(--ink-0)",
                 marginTop: 4,
@@ -578,7 +587,7 @@ export function BattleScreen({ battle }: { battle: BattleResult }) {
         </div>
       </div>
 
-      {phase === "vs" && <VSSplash left={battle.left} right={battle.right} />}
+      {phase === "vs" && <VSSplash left={battle.left} right={battle.right} compact={isMobile} />}
 
       {phase === "finished" && (
         <ResultOverlay

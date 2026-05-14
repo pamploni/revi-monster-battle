@@ -45,7 +45,7 @@ npm test
 
 Após `npm run dev`, abra <http://localhost:5173>. O navegador deve abrir sozinho.
 
-> Os monstros que você criar ficam salvos no `localStorage` do navegador (chave `coliseu.monsters.v1`). Para resetar o roster ao padrão, limpe o storage do site.
+> Os monstros que você criar ficam salvos no `localStorage` do navegador (chave `coliseu.monsters.v1`). Imagens enviadas no formulário são armazenadas por enquanto como base64 dentro desse mesmo registro. Para resetar o roster ao padrão, limpe o storage do site.
 
 ---
 
@@ -166,6 +166,10 @@ A batalha é calculada de uma vez (briefing), mas **tocada** com:
 ### Persistência
 
 Apenas o **roster** é persistido (`localStorage`). Slots, batalha em curso e tela atual são efêmeros — refresh limpa.
+
+As imagens personalizadas dos monstros também ficam no `localStorage`, codificadas como `data:image/...;base64,...` no campo `image_url`. Essa solução é intencionalmente provisória para o desafio local: evita backend e mantém o app funcional offline, mas não é ideal para produção por causa do limite de armazenamento do navegador.
+
+Evolução planejada: mover uploads para um bucket S3 (ou armazenamento compatível), salvar apenas a URL/asset key no monstro e servir as imagens por CDN/presigned URLs conforme a estratégia de segurança.
 
 ---
 

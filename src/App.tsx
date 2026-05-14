@@ -17,7 +17,7 @@ export function App() {
     <div
       style={{
         width: "100vw",
-        height: "100vh",
+        height: "100dvh",
         overflow: "hidden",
         position: "relative",
         animation: "fade-in .3s ease-out",

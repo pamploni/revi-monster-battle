@@ -19,10 +19,11 @@ export interface Monster {
   speed: number;
   hp: number;
   /**
-   * URL da imagem do retrato.
-   *  - `portrait:<key>`  → usa um SVG built-in do projeto
-   *  - `https://...`     → carrega como <img>
-   *  - vazio             → fallback genérico (sigilo com iniciais)
+   * Fonte da imagem do retrato.
+   *  - `portrait:<key>`       → usa um SVG built-in do projeto
+   *  - `data:image/...base64` → imagem enviada pelo usuário e persistida no localStorage
+   *  - `https://...`          → legado/fallback para carregar como <img>
+   *  - vazio                  → fallback genérico (sigilo com iniciais)
    */
   image_url: string;
   element?: ElementKey;

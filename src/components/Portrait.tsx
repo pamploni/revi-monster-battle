@@ -3,8 +3,8 @@
  * em SVG — não uma ilustração literal — com fundo de elemento + figura.
  *
  * Para monstros com `image_url = "portrait:<key>"`, usamos o SVG do
- * registry. URLs externas viram <img>. Sem URL, cai num sigilo de
- * iniciais (PortraitGeneric).
+ * registry. Imagens em base64/data URL ou URLs externas viram <img>.
+ * Sem imagem, cai num sigilo de iniciais (PortraitGeneric).
  */
 
 import { useMemo, type CSSProperties } from "react";

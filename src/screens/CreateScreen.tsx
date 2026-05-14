@@ -12,6 +12,8 @@ type MonsterForm = Omit<Monster, "id" | "element" | "lore"> & {
   lore: string;
 };
 
+const MAX_LOCAL_IMAGE_BYTES = 1_500_000;
+
 const INPUT_STYLE: CSSProperties = {
   background: "rgba(0,0,0,0.35)",
   border: "1px solid var(--line-strong)",
@@ -23,6 +25,18 @@ const INPUT_STYLE: CSSProperties = {
   outline: "none",
   width: "100%",
 };
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("Não foi possível ler a imagem."));
+    };
+    reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+    reader.readAsDataURL(file);
+  });
+}
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -134,8 +148,96 @@ function ElementPicker({ value, onChange, compact }: { value: ElementKey; onChan
 function PortraitPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const builtIns = Object.keys(PORTRAIT_REGISTRY);
   const selected = value.startsWith("portrait:") ? value.slice("portrait:".length) : null;
+  const uploaded = value.startsWith("data:image/");
+  const [error, setError] = useState("");
+
+  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    setError("");
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Selecione um arquivo de imagem.");
+      return;
+    }
+    if (file.size > MAX_LOCAL_IMAGE_BYTES) {
+      setError("A imagem precisa ter até 1.5 MB para caber bem no localStorage.");
+      return;
+    }
+
+    try {
+      onChange(await fileToDataUrl(file));
+    } catch {
+      setError("Não foi possível carregar essa imagem.");
+    }
+  };
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <label
+        style={{
+          minHeight: 116,
+          borderRadius: 12,
+          border: `1px ${uploaded ? "solid var(--gold)" : "dashed var(--line-strong)"}`,
+          background: uploaded ? "rgba(233,196,106,0.06)" : "rgba(0,0,0,0.22)",
+          cursor: "pointer",
+          display: "grid",
+          gridTemplateColumns: uploaded ? "86px 1fr" : "1fr",
+          alignItems: "center",
+          gap: 14,
+          padding: 12,
+          transition: "border-color .15s, background .15s",
+        }}
+      >
+        {uploaded && (
+          <div
+            style={{
+              width: 86,
+              height: 92,
+              borderRadius: 10,
+              overflow: "hidden",
+              border: "1px solid var(--line-strong)",
+              background: "#0a0612",
+            }}
+          >
+            <img
+              src={value}
+              alt="Prévia da imagem selecionada"
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+          </div>
+        )}
+        <div style={{ textAlign: uploaded ? "left" : "center" }}>
+          <div
+            style={{
+              fontFamily: "var(--heading)",
+              textTransform: "uppercase",
+              letterSpacing: "0.12em",
+              fontSize: 12,
+              color: "var(--gold)",
+            }}
+          >
+            {uploaded ? "Imagem selecionada" : "Selecionar imagem"}
+          </div>
+          <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.35, color: "var(--ink-2)" }}>
+            {uploaded
+              ? "Toque para trocar por outro arquivo local."
+              : "Envie PNG, JPG ou WebP do seu dispositivo. A imagem será salva em base64 no navegador."}
+          </div>
+          <div style={{ marginTop: 8, fontSize: 10, color: "var(--ink-3)", fontFamily: "var(--mono)", letterSpacing: "0.08em" }}>
+            LIMITE 1.5 MB
+          </div>
+        </div>
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/*" onChange={handleFileChange} style={{ display: "none" }} />
+      </label>
+
+      {error && (
+        <div style={{ fontSize: 12, color: "var(--ember)", lineHeight: 1.35 }}>
+          {error}
+        </div>
+      )}
+
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {builtIns.map(key => {
           const dummy: Monster = {
@@ -174,13 +276,6 @@ function PortraitPicker({ value, onChange }: { value: string; onChange: (v: stri
           );
         })}
       </div>
-      <input
-        type="text"
-        placeholder="ou cole uma URL — https://..."
-        value={value && !value.startsWith("portrait:") ? value : ""}
-        onChange={e => onChange(e.target.value)}
-        style={INPUT_STYLE}
-      />
     </div>
   );
 }
@@ -332,7 +427,7 @@ export function CreateScreen() {
               </div>
             </div>
 
-            <Field label="Retrato" hint="escolha um built-in ou cole URL">
+            <Field label="Imagem do monstro" hint="upload local ou retrato built-in">
               <PortraitPicker value={form.image_url} onChange={v => set("image_url", v)} />
             </Field>
 

@@ -3,6 +3,7 @@ import type { BattleResult, Monster } from "../domain/types";
 import { hpAtRound } from "../domain/engine";
 import { ELEMENTS } from "../domain/data";
 import { HolographicCard } from "../components/HolographicCard";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 function StatPill({ label, value, accent }: { label: string; value: string | number; accent: string }) {
   return (
@@ -148,6 +149,8 @@ export function ResultOverlay({
   onRematch: () => void;
   onReplay: (idx: number) => void;
 }) {
+  const isMobile = useMediaQuery("(max-width: 820px)");
+  const isTiny = useMediaQuery("(max-width: 420px)");
   const [scrub, setScrub] = useState(battle.rounds.length - 1);
 
   const dmgWinner = battle.total_damage_dealt[winner.id];
@@ -164,9 +167,10 @@ export function ResultOverlay({
         backdropFilter: "blur(4px)",
         animation: "pop-in .5s cubic-bezier(.2,.8,.2,1)",
         display: "flex",
-        alignItems: "center",
+        alignItems: isMobile ? "flex-start" : "center",
         justifyContent: "center",
-        padding: 28,
+        padding: isMobile ? 14 : 28,
+        overflow: "auto",
       }}
     >
       <div
@@ -174,9 +178,10 @@ export function ResultOverlay({
           width: "100%",
           maxWidth: 1100,
           display: "grid",
-          gridTemplateColumns: "320px 1fr",
-          gap: 36,
+          gridTemplateColumns: isMobile ? "minmax(0, 1fr)" : "320px 1fr",
+          gap: isMobile ? 22 : 36,
           alignItems: "center",
+          padding: isMobile ? "12px 0 24px" : 0,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
@@ -193,9 +198,9 @@ export function ResultOverlay({
             VITÓRIA
           </div>
           <div style={{ animation: "pop-in .55s cubic-bezier(.2,1.6,.3,1) .1s both" }}>
-            <HolographicCard monster={winner} size="md" selected interactive tag="Campeão" />
+            <HolographicCard monster={winner} size={isMobile ? "sm" : "md"} selected interactive={!isMobile} tag="Campeão" />
           </div>
-          <svg width="220" height="34" viewBox="0 0 220 34" style={{ marginTop: -8 }}>
+          <svg width={isMobile ? "170" : "220"} height="34" viewBox="0 0 220 34" style={{ marginTop: -8 }}>
             <g fill="none" stroke="var(--gold)" strokeWidth="1.4" strokeLinecap="round">
               <path d="M10 17 Q 50 28 100 22" />
               <path d="M210 17 Q 170 28 120 22" />
@@ -213,15 +218,17 @@ export function ResultOverlay({
           <h1
             style={{
               fontFamily: "var(--display)",
-              fontSize: 44,
+              fontSize: isMobile ? 30 : 44,
               fontWeight: 900,
               lineHeight: 1,
               marginTop: 6,
             }}
           >
             <span className="gold-text">{winner.name}</span>
-            <span style={{ color: "var(--ink-3)", fontSize: 22, marginLeft: 10 }}>derrota</span>
-            <span style={{ color: "var(--ink-1)", marginLeft: 10 }}>{loser.name}</span>
+            <span style={{ color: "var(--ink-3)", fontSize: isMobile ? 16 : 22, marginLeft: isTiny ? 0 : 10 }}>
+              derrota
+            </span>
+            <span style={{ color: "var(--ink-1)", marginLeft: isTiny ? 0 : 10 }}>{loser.name}</span>
           </h1>
 
           <div style={{ marginTop: 18, display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -243,13 +250,22 @@ export function ResultOverlay({
           <div
             style={{
               marginTop: 26,
-              padding: 18,
+              padding: isMobile ? 14 : 18,
               borderRadius: 14,
               border: "1px solid var(--line)",
               background: "rgba(0,0,0,0.4)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: isMobile ? "flex-start" : "center",
+                flexDirection: isMobile ? "column" : "row",
+                gap: isMobile ? 10 : 0,
+                marginBottom: 10,
+              }}
+            >
               <div className="label" style={{ color: "var(--gold)" }}>
                 Replay Round-a-Round
               </div>
@@ -264,7 +280,7 @@ export function ResultOverlay({
             <ReplayTimeline battle={battle} value={scrub} onChange={setScrub} />
           </div>
 
-          <div style={{ display: "flex", gap: 12, marginTop: 22 }}>
+          <div style={{ display: "flex", gap: 12, marginTop: 22, flexDirection: isMobile ? "column" : "row" }}>
             <button className="btn ghost" onClick={onClose}>
               ← Voltar ao Roster
             </button>
